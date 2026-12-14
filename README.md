@@ -1,14 +1,21 @@
 **中文** · [English](README.en.md)
 
+![Agent Workbench Template · 放进 Agent 侧栏的轻量工作台模板](assets/readme/hero.webp)
+
 # Agent Workbench Template
 
 在 Agent 侧栏里筛选资料、读 Markdown 原文、记下判断。打开条目，详情就占满整栏。你的批注显示在原文上方，单独存成 JSON。
 
 **Web** 用 Node.js 18+ 直接运行，免安装依赖、免构建。仓库另附 **OpenChamber** 扩展。**DSH / OpenCode** 可按宿主接口自行接入。
 
+<details>
+<summary>查看 1000px 资料库与 420px 批注编辑对照实拍（示例数据虚构）</summary>
+
 [![左侧是 1000px 宽的资料库，右侧是 420px 宽的申报通知详情，正在编辑摘要和判断](assets/readme/workbench.png)](assets/readme/workbench.png)
 
 *Web 版实拍，点击查看原图。右侧打开的是左侧第二条通知。示例机构、政策和数字均为虚构。*
+
+</details>
 
 | 视图 | 可以做什么 |
 | --- | --- |

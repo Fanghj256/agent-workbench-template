@@ -1,14 +1,21 @@
 [中文](README.md) · **English**
 
+![Agent Workbench Template · Host-agnostic side-panel starter kit](assets/readme/hero-en.webp)
+
 # Agent Workbench Template
 
 Filter documents, read Markdown, and take notes in an agent side panel. Open an item and the reader takes over the full width. Your notes appear above the source and live in a separate JSON file.
 
 **Web** runs on Node.js 18+ with no package installation or build step. The repo includes an **OpenChamber** extension. **DSH / OpenCode** integrations require your own host adapter.
 
+<details>
+<summary>View 1000px library &amp; 420px note-editing screenshots (fictional Chinese demo data)</summary>
+
 [![A 1000px library on the left and a 420px panel editing notes on the second item on the right](assets/readme/workbench.png)](assets/readme/workbench.png)
 
 *Click to enlarge. Both screenshots show the web app with its Chinese UI and fictional Chinese demo data. The panel on the right shows the second item in the list.*
+
+</details>
 
 | View | What you can do |
 | --- | --- |
