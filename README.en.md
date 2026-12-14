@@ -1,122 +1,80 @@
-<p align="center">
-  <img src="./assets/readme/hero.png" width="100%" alt="Agent Workbench Template: a 1000px library and a 420px narrow detail panel">
-</p>
+[中文](README.md) · **English**
 
 # Agent Workbench Template
 
-**English** | [中文](README.md)
+Filter documents, read Markdown, and take notes in an agent side panel. Open an item and the reader takes over the full width. Your notes appear above the source and live in a separate JSON file.
 
-A lightweight workbench template that drops into an agent side panel. No build or bundle step — a static server is enough. It gives you a solid layer for browsing lists, filtering, reading source text, and writing annotations.
+**Web** runs on Node.js 18+ with no package installation or build step. The repo includes an **OpenChamber** extension. **DSH / OpenCode** integrations require your own host adapter.
 
-`Node 18+` · `Zero build dependencies` · `Works with OpenChamber / Web / DSH / OpenCode`
+[![A 1000px library on the left and a 420px panel editing notes on the second item on the right](assets/readme/workbench.png)](assets/readme/workbench.png)
 
-## Four views when it opens
+*Click to enlarge. Both screenshots show the web app with its Chinese UI and fictional Chinese demo data. The panel on the right shows the second item in the list.*
 
-<p align="center">
-  <img src="./assets/readme/modes-flow.gif" width="100%" alt="Today, Library, Detail & Annotations, and Reports & Settings, plus the data split between read-only source text and separately stored annotations">
-</p>
+| View | What you can do |
+| --- | --- |
+| [Today](examples/screenshots/today-1000.png) | Check recent additions, pending reviews, and upcoming deadlines. The demo uses the latest publication date in the index as its reference date. |
+| [Library](examples/screenshots/library-420.png) | Combine jurisdiction and document type, then narrow by status or date. Open a result to take notes alongside the source. |
+| Reports | Read weekly reports and topic briefs, or copy the full text. |
+| Settings | Check file paths, keyboard shortcuts, and host support for chat and clipboard access. |
 
-- **Today**: new items in the last 14 days, the number awaiting review, and near-deadline items — so you don't start from the full list every time.
-- **Library**: the two tag rows combine filters; the list below uses the full width. At 420px, the filter bar scrolls horizontally instead of breaking the layout.
-- **Detail & annotations**: the source is rendered read-only from `content.md`; your summaries, judgments, and status are written to `annotations.json`. Re-exporting the data source later will not lose your notes.
-- **Reports & settings**: weekly reports and collections in one place; send the current item to the agent in the conversation, or check host API status.
+## Five-minute quick start
 
-<details>
-<summary>More screenshots (OpenChamber 420px sidebar &amp; 1000px Today view)</summary>
-
-<p align="center">
-  <img src="./examples/screenshots/openchamber-420.png" width="44%" alt="Today view in the OpenChamber 420px sidebar">
-  <img src="./examples/screenshots/today-1000.png" width="52%" alt="Today view on a 1000px desktop">
-</p>
-
-The organizations, policies, and numbers in the example are fictional.
-
-</details>
-
-## Run it in 5 minutes
-
-No dependencies to install, no bundling:
+Run this from the repository root and leave the terminal open.
 
 ```bash
 node server/server.mjs
 ```
 
-Open <http://127.0.0.1:8787> and try these four steps:
+Open <http://127.0.0.1:8787> and try these four steps with the sample data.
 
-1. On **Today**, look at the stats and focus items.
-2. Switch to **Library**: click "示例市" (Example City) in the first row and "申报" (application) in the second, and watch the list filter.
-3. Open any item, click **Edit** in the annotation box above, change a few judgments, and press `Ctrl/Cmd+S` to save.
-4. Narrow the browser window to **420px**: the list stays a clean single column, and both the filter bar and the bottom action bar scroll horizontally.
+1. Check **Today** (今日). You should see 4 new items in the last 14 days, 2 pending reviews, and 1 deadline within 7 days.
+2. Open **Library** (资料库). Select **示例市** (Example City) in the first row and **申报** (applications) in the second. You should see one result, a call for smart manufacturing pilot projects.
+3. Open the notice and click **编辑** (Edit). Under **判断** (Assessment), write “Check the self-funding requirement before applying.” Press `Ctrl+S` or `⌘S` to save.
+4. Narrow the window to 420px and press `Esc` to return to the list. Reload the page and reopen the notice to check that your note is still there.
 
-After saving, look at `workbench/annotations.json`: the annotation is there, and the corresponding `workbench/items/<id>/content.md` has not changed by a single byte.
+Compare `items["ex-002"]` in [annotations.json](workbench/annotations.json) with the [original notice](workbench/items/ex-002/content.md). The source stays unchanged.
 
-## Who it is for, and who it is not for
+## Architecture and host contract
 
-If you want to track policies, sales leads, story ideas, candidates, or literature notes in your agent's side panel, or you want a clean shell to turn into your own host plugin, this template is ready to adapt.
+![The UI calls adapters through window.workbenchHost. Adapters read content.md and store editable notes by item ID in annotations.json.](assets/readme/architecture.en.svg)
 
-If you want a ready-made SaaS admin with login, multi-user permissions, and database full-text search, this won't help — there is no multi-level folder tree on the left and no backend database. It only does the "browse, filter, read, annotate, send to agent" layer well.
+[core/app.js](core/app.js) renders the UI. To connect a host, set `window.workbenchHost` before the app runs. [core/host.js](core/host.js) checks for all 11 methods in the [host contract](docs/host-api.md). If the object or any method is missing, the app falls back to the built-in web adapter.
 
-## Why it is split this way
+| Integration | Files and chat |
+| --- | --- |
+| Web | The [local server](server/server.mjs) reads sources via `GET /api/item/:id` and atomically replaces the full annotation file via `PUT /api/annotations`. Chat actions copy text to the clipboard for you to paste into a conversation. |
+| [OpenChamber](adapters/openchamber/README.md) | Follow the extension guide to build and load it from its local folder. Use the repo root as the project root. The [standalone panel](examples/screenshots/openchamber-420.png) uses host APIs to access files and draft or send messages. Saving also writes a Markdown copy to `workbench/_notes/<id>.md`. |
+| [DSH / OpenCode / custom hosts](adapters/README.md) | Reuse the local server with `window.WorkbenchHost.createWebHost()` and override just `sendToAgent`, or implement the full contract to use host files directly. |
 
-- **Tabs follow usage scenarios, not content categories**: "Today / Library / Reports / Settings" answers "what am I doing now"; "which level, what type" is left to the second filter row, so changing industries doesn't require changing the tab structure.
-- **Source text and annotations are stored separately**: fetched `content.md` is always read-only; human judgments go into `annotations.json` (atomically written via `PUT /api/annotations`). Months later, you can tell at a glance what the source said and what you concluded.
-- **420px narrow-panel usability comes first**: line heights, spacing, and horizontal action bars are tuned for sidebar width. When the narrow layout works, the wide one stays clean. Only one warm terracotta accent marks focus; no pile of shadows and gradients.
+## Use your own data
 
-## Plugging it into your own project
+For a research library, keep the four views and change the two filters to topic and publication type.
 
-<p align="center">
-  <img src="./assets/readme/architecture.svg" width="100%" alt="Split between the core UI, the window.workbenchHost host API, adapters, and the workbench data directory">
-</p>
+1. In [workbench/config.json](workbench/config.json), update the title, labels, and `dimensions`. Set `types` to papers, posts, and reports. Set `statuses` to unread, reading, and finished. Update `today.pendingStatuses` to match.
+2. Give each entry in [workbench/index.json](workbench/index.json) a stable `id`, values for both filter fields, and a status. Set `content_path` to the relative path `items/<id>/content.md`.
+3. Put the Markdown source at that path and add literature reviews to [workbench/reports.json](workbench/reports.json). Keep IDs stable when refreshing the index so notes stay attached to the right papers.
 
-All UI logic lives in `core/`; it never touches a platform-specific API directly, only a thin `window.workbenchHost`:
+**For policy monitoring**, use the [policy-monitor-workflow](https://github.com/Fanghj256/policy-monitor-workflow) [export script](https://github.com/Fanghj256/policy-monitor-workflow/blob/main/scripts/export_workbench.py). Export to a separate directory first, then refresh the index, sources, and reports. Keep your local config and merge notes by ID. The export includes its own `annotations.json`, so copying the whole directory over yours can erase local edits.
 
-```js
-window.workbenchHost = {
-  loadIndex, loadAnnotations, saveAnnotations,
-  loadItem, sendToAgent, openExternal, copyText
-};
-```
+## Fit and limits
 
-- **Use the web version directly**: run `node server/server.mjs`; the Web adapter is built in.
-- **Install into OpenChamber**: load the extension from [`adapters/openchamber`](adapters/openchamber), set the project root to this repo's root, and grant `files / prompt / plugin` permissions. Start `node server/server.mjs` first so local source links open correctly.
-- **Hook up DSH / OpenCode or your own desktop shell**: implement the methods above per [docs/host-api.md](docs/host-api.md), or embed the web version in a webview.
+This template suits one person tracking policies, reviewing leads, or keeping reading notes on a local machine. It uses JSON and Markdown files and has no database or full-text search engine.
 
-## Replace the content with yours
+- The server binds to `127.0.0.1` by default and has no authentication. Keep it local.
+- Each save replaces the entire annotation file. There is no editing lock, so a second window can overwrite changes from the first.
 
-1. **Change the title and filters**: edit `title`, `labels`, `dimensions`, `types`, and `statuses` in `workbench/config.json`.
-2. **Swap the data files**: put source text in `workbench/items/<id>/content.md`, the item index in `workbench/index.json` (point to it with `content_path`), and reports/collections in `reports.json`.
-3. **Tune it for different scenarios**: [docs/customization.md](docs/customization.md) has six field mappings — policy, sales, recruiting, research, operations, and content. Change the config accordingly; you usually don't need to touch `core/`.
+## Documentation
 
-## Known limitations
+The linked guides and prompts are in Chinese.
 
-- The pure web version has no chat window; "let the agent analyze / put in conversation / send" falls back to copying to the clipboard with a notice.
-- The server listens only on `127.0.0.1` by default; there is no authentication or multi-user collaboration lock.
-- The OpenChamber extension requires the project root to be the template root; if the host copies the extension directory, relative paths break, so load it from the local directory.
-- All data is local JSON + Markdown; there is no built-in full-text search engine.
+| Task | References |
+| --- | --- |
+| Run and troubleshoot | [Setup](SETUP.md) · [Security](SECURITY.md) |
+| Connect a host | [Adapter examples](adapters/README.md) · [API and error handling](docs/host-api.md) |
+| Replace the sample data | [Fields and validation](docs/data-contract.md) · [Six customization examples](docs/customization.md) |
+| Change the UI | [Design decisions](docs/design-principles.md) · [Lessons learned](docs/lessons.md) |
+| Build and review with an agent | [Build prompt](prompts/build-workbench.md) · [Review checklist](prompts/review-workbench.md) · [Redaction prompt](prompts/desensitize.md) |
 
-## Related docs
+## Licenses
 
-| Doc | What it covers |
-|---|---|
-| [SETUP.md](SETUP.md) | Full steps from cloning to installing the extension and starting the server |
-| [docs/design-principles.md](docs/design-principles.md) | UI component breakdown, trade-offs between tabs and filter rows |
-| [docs/data-contract.md](docs/data-contract.md) | Field formats and validation for `config` / `index` / `annotations` / `reports` |
-| [docs/customization.md](docs/customization.md) | Field mappings and changes for other industries |
-| [docs/lessons.md](docs/lessons.md) | 10 pitfalls from building this kind of sidebar workbench |
-| [prompts/build-workbench.md](prompts/build-workbench.md) | Prompt for having an agent build the same workbench from scratch |
-| [prompts/review-workbench.md](prompts/review-workbench.md) | Pre-launch acceptance checklist |
-
-*Linked docs and prompts are currently in Chinese.*
-
-## Companion upstream
-
-If you need to fetch policies from sites across regions automatically and organize them into a directory the workbench can read directly, pair it with [policy-monitor-workflow](https://github.com/Fanghj256/policy-monitor-workflow). Run its `scripts/export_workbench.py` once, and the generated `workbench/` folder drops straight in here.
-
-## License
-
-- Code (`core/`, `server/`, `package.json`, etc.): MIT, see [LICENSE](LICENSE).
-- Docs and prompts: CC BY 4.0, see [LICENSE-docs](LICENSE-docs).
-- Example data: CC0, see [LICENSE-data](LICENSE-data).
-- `core/vendor/markdown-it.umd.min.js`: MIT, see [core/vendor/markdown-it.LICENSE](core/vendor/markdown-it.LICENSE).
-
-Organizations, people, policy names, and `example.com` links in the examples are fictional and for demonstration only.
+Code uses [MIT](LICENSE), documentation, diagrams, and prompts use [CC BY 4.0](LICENSE-docs), and sample data uses [CC0](LICENSE-data). The bundled markdown-it library retains its [MIT license](core/vendor/markdown-it.LICENSE).
