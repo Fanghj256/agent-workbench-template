@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="300" viewBox="0 0 900 300" role="img" aria-labelledby="title desc">
+  <title id="title">Host adapters and file access</title>
+  <desc id="desc">The UI calls an adapter through the host contract. Source files are read-only. Annotations are stored separately.</desc>
+  <style>
+    text { font: 17px system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; fill: #544e46 }
+    .code { font: bold 21px ui-monospace, "SFMono-Regular", Consolas, monospace; fill: #24201c }
+    .accent { fill: #8d3f20 }
+  </style>
+  <rect width="900" height="300" fill="#f0ece5"/>
+  <g fill="#fffdfa" stroke="#cfc6ba">
+    <rect x="24" y="24" width="182" height="88" rx="6"/>
+    <rect x="260" y="24" width="324" height="88" rx="6" stroke="#b4552f"/>
+    <rect x="638" y="24" width="238" height="88" rx="6"/>
+    <rect x="24" y="176" width="412" height="100" rx="6"/>
+    <rect x="464" y="176" width="412" height="100" rx="6" fill="#f8ece4" stroke="#b4552f"/>
+  </g>
+  <g fill="none" stroke="#8d3f20" stroke-width="2" stroke-linejoin="round">
+    <path d="M206 68H256m-8-7 8 7-8 7M584 68H634m-8-7 8 7-8 7"/>
+    <path d="M757 112V144H230V172m-7-8 7 8 7-8M670 144V172m-7-8 7 8 7-8"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="115" y="61" class="code">core/</text>
+    <text x="115" y="89">List and reader</text>
+    <text x="422" y="61" class="code accent">window.workbenchHost</text>
+    <text x="422" y="89">Host contract · 11 methods</text>
+    <text x="757" y="61" class="code">Adapters</text>
+    <text x="757" y="89">Web API or host files</text>
+  </g>
+  <text x="26" y="152" class="code">workbench/</text>
+  <g fill="none" stroke="#544e46" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M52 212v-6a9 9 0 0 1 18 0v6M47 212h28v20H47zM61 220v5"/>
+    <path d="M488 231l2-10 22-22 8 8-22 22zM506 205l8 8M488 240h32" stroke="#8d3f20"/>
+  </g>
+  <text x="96" y="216" class="code">content.md</text>
+  <text x="96" y="248">Read only · One file per item</text>
+  <text x="538" y="216" class="code accent">annotations.json</text>
+  <text x="538" y="248" class="accent">Read and write · Keyed by item ID</text>
+</svg>

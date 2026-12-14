@@ -1,124 +1,85 @@
-<p align="center">
-  <img src="./assets/readme/hero.png" width="100%" alt="Agent Workbench Template：1000px 资料库与 420px 窄栏详情界面实景">
-</p>
+**中文** · [English](README.en.md)
+
+![Agent Workbench Template · 放进 Agent 侧栏的轻量工作台模板](assets/readme/hero.webp)
 
 # Agent Workbench Template
 
-**中文** | [English](README.en.md)
+在 Agent 侧栏里筛选资料、读 Markdown 原文、记下判断。打开条目，详情就占满整栏。你的批注显示在原文上方，单独存成 JSON。
 
-一个放进 Agent 侧栏就能用的轻量工作台模板。不需要编译打包，起一个静态服务就能跑，把“看列表、筛条件、读原文、写批注”这一层先搭稳。
-
-`Node 18+` · `零构建依赖` · `支持 OpenChamber / Web / DSH / OpenCode`
-
-## 打开后有这四页
-
-<p align="center">
-  <img src="./assets/readme/modes-flow.gif" width="100%" alt="今日、资料库、详情与批注、报告与设置四个视图，以及原文只读、批注单独存放的数据拆分方式">
-</p>
-
-- **今日**：打开先看近 14 天新增、待研判数量和快截止的条目，省得每次从头翻列表。
-- **资料库**：上面两行标签负责组合筛选，下面直接铺开全宽列表；缩到 420px 宽时，筛选条可以左右滑，不会把页面撑乱。
-- **详情与批注**：原文渲染自 `content.md`，只能读不能改；你补充的摘要、判断和状态写进 `annotations.json`，哪怕以后重新导出一遍数据源，自己记下的判断也不会丢。
-- **报告与设置**：集中查看整理好的周报、专题，也可以直接把当前条目发给对话里的 Agent，或者检查宿主接口状态。
+**Web** 用 Node.js 18+ 直接运行，免安装依赖、免构建。仓库另附 **OpenChamber** 扩展。**DSH / OpenCode** 可按宿主接口自行接入。
 
 <details>
-<summary>查看更多界面截图（OpenChamber 420px 侧栏 &amp; 1000px 今日页）</summary>
+<summary>查看 1000px 资料库与 420px 批注编辑对照实拍（示例数据虚构）</summary>
 
-<p align="center">
-  <img src="./examples/screenshots/openchamber-420.png" width="44%" alt="OpenChamber 420px 侧栏中的今日视图">
-  <img src="./examples/screenshots/today-1000.png" width="52%" alt="1000px 桌面端今日视图">
-</p>
+[![左侧是 1000px 宽的资料库，右侧是 420px 宽的申报通知详情，正在编辑摘要和判断](assets/readme/workbench.png)](assets/readme/workbench.png)
 
-示例里的机构、政策和数字都是虚构数据。
+*Web 版实拍，点击查看原图。右侧打开的是左侧第二条通知。示例机构、政策和数字均为虚构。*
 
 </details>
 
+| 视图 | 可以做什么 |
+| --- | --- |
+| [今日](examples/screenshots/today-1000.png) | 看近期新增、待研判数量和即将截止的条目。示例以最新一条的发布日期为基准。 |
+| [资料库](examples/screenshots/library-420.png) | 按层级和类型组合筛选，再按状态、时间缩小范围。点开条目就能对照原文写批注。 |
+| 报告 | 阅读已有的周报和专题分析，复制报告全文。 |
+| 设置 | 查看数据路径、快捷键，以及宿主是否支持会话和剪贴板。 |
+
 ## 5 分钟跑起来
 
-不用装依赖，也不用跑打包命令：
+在仓库根目录启动本地服务，保持终端打开。
 
 ```bash
 node server/server.mjs
 ```
 
-浏览器打开 <http://127.0.0.1:8787>，顺手试下面四步：
+打开 <http://127.0.0.1:8787>，用示例数据试四步。
 
-1. 在**今日**页看统计和焦点条目。
-2. 切到**资料库**，第一行点“示例市”，第二行点“申报”，看列表筛选结果。
-3. 点进任意一条，在上方批注框点**编辑**，改几句判断后按 `Ctrl/Cmd+S` 保存。
-4. 把浏览器窗口拉窄到 **420px**：列表依然单列整齐，筛选条和底部动作条都能横向滑动。
+1. 在**今日**查看统计。近 14 天新增 4 条，待研判 2 条，7 天内截止 1 条。
+2. 切到**资料库**，第一行选「示例市」，第二行选「申报」。列表里只剩一条智能制造试点项目申报通知。
+3. 打开通知，点**编辑**，在「判断」里写下「核对自筹资金比例，再决定是否申报。」按 `Ctrl+S` 或 `⌘S` 保存。
+4. 把窗口收窄到 420px，按 `Esc` 回到列表。刷新页面，再打开同一条通知，确认判断还在。
 
-保存后再去看 `workbench/annotations.json`，会发现批注已经写进去了，而对应的 `workbench/items/<id>/content.md` 一个字节都没有动。
+对照 [annotations.json](workbench/annotations.json) 里的 `items["ex-002"]` 和[通知原文](workbench/items/ex-002/content.md)，就能看到这次保存改了哪里。
 
-## 适合谁，不适合谁
+## 架构与宿主接口
 
-如果你正想在自己的 Agent 侧栏里跟进政策、客户线索、选题库、候选人或文献笔记，或者想找一个结构干净的壳子改造成自己的宿主插件，这个模板可以直接拿去改。
+![界面通过 window.workbenchHost 调用适配器。content.md 只读，annotations.json 按条目 ID 读写。](assets/readme/architecture.svg)
 
-如果你要的是带登录注册、多用户权限、数据库全文检索的现成 SaaS 后台，它帮不上忙——这里没有左侧多级目录树，也没有后端数据库，只管把“浏览、筛选、阅读、批注、发给 Agent”这一层做好。
+[core/app.js](core/app.js) 负责界面。接入新宿主时，在它运行前设置 `window.workbenchHost`。[core/host.js](core/host.js) 检查[接口约定](docs/host-api.md)中的 11 个方法。未注入或方法不全时，界面会使用内置 Web 适配器。
 
-## 为什么要这样拆
+| 接入方式 | 数据与会话 |
+| --- | --- |
+| Web | [本地服务](server/server.mjs) 通过 `GET /api/item/:id` 读取原文，通过 `PUT /api/annotations` 原子替换整份批注。会话按钮将文本复制到剪贴板，供你粘贴到对话里。 |
+| [OpenChamber](adapters/openchamber/README.md) | 按扩展说明构建并从本地文件夹加载，项目根目录选本仓库根目录。[独立面板](examples/screenshots/openchamber-420.png) 通过宿主读写文件、填入或发送消息。保存批注时还会写一份 `workbench/_notes/<id>.md`。 |
+| [DSH / OpenCode / 自建宿主](adapters/README.md) | 可用 `window.WorkbenchHost.createWebHost()` 复用本地服务，只接管 `sendToAgent`。若要直接读写宿主文件，需实现完整接口。 |
 
-- **Tab 按使用场景分，不按内容分类分**：用“今日 / 资料库 / 报告 / 设置”回答“我现在要干嘛”，至于“属于哪一级、什么类型”，全交给第二行的筛选标签，这样行业换了也不用改 Tab 结构。
-- **原文和批注分开存**：抓取回来的 `content.md` 永远只读，人的判断写进 `annotations.json`（通过 `PUT /api/annotations` 原子写入）。过几个月回头看，哪些是原文写的、哪些是自己判断的，一眼能分清。
-- **先保证 420px 窄栏好使**：行高、间距和横滑操作条都按侧栏宽度打磨过，窄屏顺手了，宽屏自然也干净。整体只留一个暖陶土色做焦点提醒，不堆阴影和渐变。
+## 换成自己的资料
 
-## 怎么接进你自己的项目
+以文献阅读为例，保留四个视图，把两行筛选换成「主题」和「文献类型」。
 
-<p align="center">
-  <img src="./assets/readme/architecture.svg" width="100%" alt="core 界面、window.workbenchHost 宿主接口、adapters 适配器与 workbench 数据目录拆分图">
-</p>
+1. 在 [workbench/config.json](workbench/config.json) 调整标题、标签和 `dimensions`，把 `types` 换成论文、博客、报告，把 `statuses` 换成待读、在读、已读等状态。同步更新 `today.pendingStatuses`。
+2. 在 [workbench/index.json](workbench/index.json) 给每条文献一个稳定的 `id`，填入两行筛选对应的字段和状态。用 `content_path` 指向相对路径 `items/<id>/content.md`。
+3. 将 Markdown 原文放到上述路径，写好的综述放进 [workbench/reports.json](workbench/reports.json)。更新索引时保留原有 ID，批注才能继续对应到同一篇文献。
 
-界面逻辑全在 `core/` 里，它不直接碰任何特定平台的 API，只认一个很薄的 `window.workbenchHost`：
+**接入政策数据**时，可用 [policy-monitor-workflow](https://github.com/Fanghj256/policy-monitor-workflow) 的[导出脚本](https://github.com/Fanghj256/policy-monitor-workflow/blob/main/scripts/export_workbench.py) 生成数据包。先导出到单独目录，再更新索引、正文和报告。保留本地配置，按 ID 合并批注。导出包也含有 `annotations.json`，整目录覆盖会丢失本地修改。
 
-```js
-window.workbenchHost = {
-  loadIndex, loadAnnotations, saveAnnotations,
-  loadItem, sendToAgent, openExternal, copyText
-};
-```
+## 适用范围与限制
 
-- **直接用网页版**：运行 `node server/server.mjs` 即可，内置 Web 适配。
-- **装进 OpenChamber**：从 [`adapters/openchamber`](adapters/openchamber) 目录加载扩展，把项目根目录设为本仓库根目录并开启 `files / prompt / plugin` 权限；记得先启动 `node server/server.mjs`，点击本地原件链接时才能正常打开。
-- **接 DSH / OpenCode 或自建桌面壳**：按 [docs/host-api.md](docs/host-api.md) 实现上面的几个方法，或者直接用 webview 嵌网页版。
+适合个人在本机跟进政策、整理线索或做阅读笔记。数据是本地 JSON 和 Markdown 文件，没有数据库或全文检索引擎。
 
-## 换成你的内容
+- 服务默认监听 `127.0.0.1`，没有登录鉴权。请留在本机使用。
+- 保存时会写入整份批注，没有多人编辑锁。两个窗口同时修改时，后一次保存可能覆盖前一次。
 
-1. **改名称和筛选项**：编辑 `workbench/config.json` 里的 `title`、`labels`、`dimensions`、`types` 和 `statuses`。
-2. **换数据文件**：把正文放进 `workbench/items/<id>/content.md`，条目索引写进 `workbench/index.json`（用 `content_path` 指过去），周报/专题写进 `reports.json`。
-3. **对照不同场景微调**：[docs/customization.md](docs/customization.md) 里整理了政策、销售、招聘、研究、运营、内容六套字段映射，照着改配置就行，一般不用动 `core/` 的代码。
+## 文档导航
 
-## 已知限制
-
-- 纯 Web 版没有聊天窗口，点“让 Agent 分析 / 放入对话 / 发送”时会退回到复制到剪贴板并给出提示。
-- 服务默认只监听 `127.0.0.1`，没有登录鉴权和多人协作锁。
-- OpenChamber 扩展要求项目根目录就是模板根目录；如果宿主复制走扩展目录会导致相对路径失效，建议直接从本地目录加载。
-- 数据全部是本地 JSON + Markdown 文件，没有内置全文检索引擎。
-
-## 相关文档
-
-| 文档 | 内容说明 |
-|---|---|
-| [SETUP.md](SETUP.md) | 从拉取仓库到装好扩展、启动服务的完整步骤 |
-| [docs/design-principles.md](docs/design-principles.md) | 界面零件拆分、Tab 与筛选标签的取舍 |
-| [docs/data-contract.md](docs/data-contract.md) | `config` / `index` / `annotations` / `reports` 的字段格式与校验 |
-| [docs/customization.md](docs/customization.md) | 换成其他行业时的字段映射和改法 |
-| [docs/lessons.md](docs/lessons.md) | 做这类侧栏工作台时踩过的 10 个坑 |
-| [prompts/build-workbench.md](prompts/build-workbench.md) | 让 Agent 从头搭一个同款工作台的提示词 |
-| [prompts/review-workbench.md](prompts/review-workbench.md) | 上线前对照检查用的验收清单 |
-
-## 配套上游
-
-如果你正需要把各地网站上的政策自动抓下来、整理成工作台能直接读取的目录，可以搭配 [policy-monitor-workflow](https://github.com/Fanghj256/policy-monitor-workflow) 使用。跑完它之后执行一次 `scripts/export_workbench.py`，生成的 `workbench/` 文件夹可以直接丢进这里。
+| 要做的事 | 参考 |
+| --- | --- |
+| 启动与排错 | [安装指南](SETUP.md) · [安全说明](SECURITY.md) |
+| 接入宿主 | [适配器示例](adapters/README.md) · [接口与错误处理](docs/host-api.md) |
+| 更换数据 | [字段与校验](docs/data-contract.md) · [六种场景的定制示例](docs/customization.md) |
+| 改界面 | [设计取舍](docs/design-principles.md) · [常见问题与经验](docs/lessons.md) |
+| 用 Agent 搭建和检查 | [搭建提示词](prompts/build-workbench.md) · [验收清单](prompts/review-workbench.md) · [数据脱敏](prompts/desensitize.md) |
 
 ## 许可
 
-- 代码（`core/`、`server/`、`package.json` 等）：MIT，见 [LICENSE](LICENSE)。
-- 文档与提示词：CC BY 4.0，见 [LICENSE-docs](LICENSE-docs)。
-- 示例数据：CC0，见 [LICENSE-data](LICENSE-data)。
-- `core/vendor/markdown-it.umd.min.js`：MIT，见 [core/vendor/markdown-it.LICENSE](core/vendor/markdown-it.LICENSE)。
-
-示例中的机构、人名、政策名称和 `example.com` 链接均为虚构，仅作演示。
-
----
-
-*English: a host-agnostic workbench starter kit for agent side panels. Four views, two-row combinable filters, a Markdown reader, and a separate writable annotation layer over read-only source files.*
+代码采用 [MIT](LICENSE)，文档、图示和提示词采用 [CC BY 4.0](LICENSE-docs)，示例数据采用 [CC0](LICENSE-data)。随附的 markdown-it 保留其 [MIT 许可](core/vendor/markdown-it.LICENSE)。
